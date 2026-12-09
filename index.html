@@ -1,62 +1,35 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
-    <meta charset="utf-8">
-    <title>Encuesta</title>
+  <meta charset="utf-8">
+  <title></title>
+
 </head>
 <body>
 
 <script>
+    const AS_URL_BASE = "https://script.google.com/macros/s/AKfycbyqAvyoJxACZ9EVS0uNg0J0i3Av74t74IN-Rm-gsrOy5bdnRKaJNQE_ewrBmEAkw84CuQ/exec";
+    
+    var url = document.location.href;
+    var k = url.substr(url.lastIndexOf("k=")+2);
 
-const AS_URL_BASE = "https://script.google.com/macros/s/AKfycbyqAvyoJxACZ9EVS0uNg0J0i3Av74t74IN-Rm-gsrOy5bdnRKaJNQE_ewrBmEAkw84CuQ/exec";
-
-// Obtener rm de la URL de Movilidad
-var url = new URL(window.location.href);
-var rm = url.searchParams.get("rm");
-
-console.log("Valor recibido rm:", rm);
-
-if (rm) {
-
-    // Enviar rm a Apps Script como k
-    fetch(AS_URL_BASE + "?k=" + encodeURIComponent(rm))
-
-    .then(response => response.text())
-
-    .then(resultado => {
-
-        console.log("Respuesta Apps Script:", resultado);
-
-        if (resultado.trim()) {
-
-            // Construir URL de destino
-            var destino = new URL(resultado.trim());
-
-            // Agregar rm a KoboToolbox
-            destino.searchParams.set("d[rm]", rm);
-
-            console.log("URL final:", destino.toString());
-
-            // Redireccionar
-            window.location.replace(destino.toString());
-
-        } else {
-
-            console.error("No se encontró el código en Google Sheets:", rm);
-
+    if(k){
+      
+      fetch(AS_URL_BASE+'?k='+k)
+      .then(r => r.text())
+      .then((r) => {
+        console.log(r);
+        //document.write(r);
+        if(r){
+          document.location.replace(r);
         }
+      })
+      .catch(err => console.log(err))
+    }
 
-    })
+  </script>
 
-    .catch(error => console.error("Error:", error));
 
-} else {
-
-    console.error("No se recibió el parámetro rm");
-
-}
-
-</script>
-
+  
 </body>
 </html>
