@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
     <meta charset="utf-8">
-    <title></title>
+    <title>Encuesta</title>
 </head>
 <body>
 
@@ -10,40 +10,49 @@
 
 const AS_URL_BASE = "https://script.google.com/macros/s/AKfycbyqAvyoJxACZ9EVS0uNg0J0i3Av74t74IN-Rm-gsrOy5bdnRKaJNQE_ewrBmEAkw84CuQ/exec";
 
-var url = new URL(document.location.href);
+// Obtener rm de la URL de Movilidad
+var url = new URL(window.location.href);
+var rm = url.searchParams.get("rm");
 
-// Obtener k de la URL
-var k = url.searchParams.get("k");
+console.log("Valor recibido rm:", rm);
 
-if (k) {
+if (rm) {
 
-    // El valor de rm será igual a k
-    var rm = k;
+    // Enviar rm a Apps Script como k
+    fetch(AS_URL_BASE + "?k=" + encodeURIComponent(rm))
 
-    fetch(AS_URL_BASE + '?k=' + encodeURIComponent(k))
+    .then(response => response.text())
 
-    .then(r => r.text())
+    .then(resultado => {
 
-    .then((r) => {
+        console.log("Respuesta Apps Script:", resultado);
 
-        console.log(r);
+        if (resultado.trim()) {
 
-        if (r) {
+            // Construir URL de destino
+            var destino = new URL(resultado.trim());
 
-            // URL de la encuesta KoboToolbox
-            var destino = new URL(r.trim());
+            // Agregar rm a KoboToolbox
+            destino.searchParams.set("d[rm]", rm);
 
-            // Pasar rm a KoboToolbox
-            destino.searchParams.set('d[rm]', rm);
+            console.log("URL final:", destino.toString());
 
-            // Redireccionar a la encuesta
-            document.location.replace(destino.toString());
+            // Redireccionar
+            window.location.replace(destino.toString());
+
+        } else {
+
+            console.error("No se encontró el código en Google Sheets:", rm);
 
         }
 
     })
 
-    .catch(err => console.log(err));
+    .catch(error => console.error("Error:", error));
+
+} else {
+
+    console.error("No se recibió el parámetro rm");
 
 }
 
